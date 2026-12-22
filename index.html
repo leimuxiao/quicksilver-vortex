@@ -1159,20 +1159,20 @@
       PROB_RARE: 0.175,             // 17.5% (includes Daily Exclusive)
       PROB_LEGENDARY: 0.04,         // 4.0% (24K Gold Crystal)
       PROB_HIDDEN: 0.005,           // 0.5% (Secret Aurora Opal Singularity)
-      PITY_STEP_RARE: 0.10,         // +10% Rare per missed special wave
-      PITY_STEP_LEGENDARY: 0.025,   // +2.5% Legendary per missed special wave
-      PITY_HARD_CAP: 4,             // 5th consecutive common wave guarantees >= Rare
+      PITY_STEP_RARE: 0.08,         // +8% Rare per non-rare eat streak
+      PITY_STEP_LEGENDARY: 0.02,    // +2% Legendary per non-rare eat streak
+      PITY_HARD_CAP: 10,            // 11th consecutive common eat guarantees >= Rare spawn
       CHAIN_COOLDOWN: 6.0,          // Strict 6.0s cooldown prevents chain farming
       CHAIN_PROB: 0.24,             // 24% special Vortex Core spawn chance
       GREEDY_TRIGGER_TIME: 16.0,
       GREEDY_RISK_SECONDS: 4.5,
       GREEDY_RISK_EATS: 6,
-      WORLD_W: 1180,
-      WORLD_H: 1860,
+      WORLD_W: 1260,
+      WORLD_H: 1960,
       BASE_PLAYER_R: 30,
-      MAX_PLAYER_R: 168,
-      TARGET_GEM_COUNT: 56,
-      MAX_PARTICLES: 78,
+      MAX_PLAYER_R: 152,
+      TARGET_GEM_COUNT: 38,
+      MAX_PARTICLES: 74,
       STORAGE_KEY: 'quicksilver_vortex_save_v1'
     };
 
@@ -1214,13 +1214,13 @@
      * 3. COLLECTIBLE CRYSTAL TREASURES & EVOLUTION STAGES
      * ========================================================================= */
     const GEMS = [
-      { id: 'peach_pearl', name: '白桃晶珠', short: '白桃', rarity: 'common', pts: 55, top: '#FDE0D8', mid: '#EA8D7C', deep: '#B84D3E', rim: '#FFF7F5' },
-      { id: 'muscat_dew', name: '青提露珠', short: '青提', rarity: 'common', pts: 60, top: '#E4F7D9', mid: '#8BC96E', deep: '#468232', rim: '#F7FFF2' },
-      { id: 'yuzu_amber', name: '柑橘琥珀', short: '琥珀', rarity: 'common', pts: 65, top: '#FEECC4', mid: '#EAB050', deep: '#B07016', rim: '#FFFBF0' },
-      { id: 'glacier_salt', name: '海盐冰棱', short: '海盐', rarity: 'common', pts: 70, top: '#DBF3FC', mid: '#6DBCE0', deep: '#2D769C', rim: '#F4FCFF' },
-      { id: 'rose_quartz', name: '玫瑰石英', short: '玫瑰', rarity: 'rare', pts: 260, top: '#FCD7E5', mid: '#DC759E', deep: '#99345F', rim: '#FFF5F9' },
-      { id: 'emerald_prism', name: '黑曜翡翠', short: '翡翠', rarity: 'rare', pts: 290, top: '#D7EFE0', mid: '#56A177', deep: '#21593A', rim: '#F2FBF5' },
-      { id: 'gold_monolith', name: '24K流金晶', short: '流金', rarity: 'legendary', pts: 780, top: '#FFF6D4', mid: '#E2B14B', deep: '#8F5E0E', rim: '#FFFDF5', metallic: true },
+      { id: 'peach_pearl', name: '白桃晶珠', short: '白桃', rarity: 'common', pts: 38, top: '#FDE0D8', mid: '#EA8D7C', deep: '#B84D3E', rim: '#FFF7F5' },
+      { id: 'muscat_dew', name: '青提露珠', short: '青提', rarity: 'common', pts: 42, top: '#E4F7D9', mid: '#8BC96E', deep: '#468232', rim: '#F7FFF2' },
+      { id: 'yuzu_amber', name: '柑橘琥珀', short: '琥珀', rarity: 'common', pts: 45, top: '#FEECC4', mid: '#EAB050', deep: '#B07016', rim: '#FFFBF0' },
+      { id: 'glacier_salt', name: '海盐冰棱', short: '海盐', rarity: 'common', pts: 48, top: '#DBF3FC', mid: '#6DBCE0', deep: '#2D769C', rim: '#F4FCFF' },
+      { id: 'rose_quartz', name: '玫瑰石英', short: '玫瑰', rarity: 'rare', pts: 180, top: '#FCD7E5', mid: '#DC759E', deep: '#99345F', rim: '#FFF5F9' },
+      { id: 'emerald_prism', name: '黑曜翡翠', short: '翡翠', rarity: 'rare', pts: 200, top: '#D7EFE0', mid: '#56A177', deep: '#21593A', rim: '#F2FBF5' },
+      { id: 'gold_monolith', name: '24K流金晶', short: '流金', rarity: 'legendary', pts: 520, top: '#FFF6D4', mid: '#E2B14B', deep: '#8F5E0E', rim: '#FFFDF5', metallic: true },
       DAILY_ITEM
     ];
 
@@ -1849,18 +1849,19 @@
     /* =========================================================================
      * 10. GEM SPAWNER (3-Tier Random + Pity + First-Run Guarantee + Reversal!)
      * ========================================================================= */
-    function rollGemTemplate(forceSpecial = false) {
+    function rollGemTemplate(forceSpecial = false, usePity = false) {
       if (!forceSpecial && Math.random() < CONFIG.PROB_HIDDEN) {
-        game.specialWavesMissed = 0;
         return HIDDEN_GEM;
       }
 
-      const pRare = CONFIG.PROB_RARE + game.specialWavesMissed * CONFIG.PITY_STEP_RARE;
-      const pLeg = CONFIG.PROB_LEGENDARY + game.specialWavesMissed * CONFIG.PITY_STEP_LEGENDARY;
+      const pityBonusR = usePity ? Math.max(0, game.specialWavesMissed - 4) * CONFIG.PITY_STEP_RARE : 0;
+      const pityBonusL = usePity ? Math.max(0, game.specialWavesMissed - 4) * CONFIG.PITY_STEP_LEGENDARY : 0;
+      const pRare = CONFIG.PROB_RARE + pityBonusR;
+      const pLeg = CONFIG.PROB_LEGENDARY + pityBonusL;
       let tier = 'common';
 
-      if (forceSpecial || game.specialWavesMissed >= CONFIG.PITY_HARD_CAP) {
-        tier = Math.random() < 0.28 ? 'legendary' : 'rare';
+      if (forceSpecial || (usePity && game.specialWavesMissed >= CONFIG.PITY_HARD_CAP)) {
+        tier = Math.random() < 0.25 ? 'legendary' : 'rare';
       } else {
         const r = Math.random();
         if (r < pLeg) tier = 'legendary';
@@ -1869,63 +1870,68 @@
       }
 
       if (tier === 'legendary') {
-        game.specialWavesMissed = 0;
+        if (usePity) game.specialWavesMissed = 0;
         return GEMS.find(g => g.id === 'gold_monolith');
       }
       if (tier === 'rare') {
-        game.specialWavesMissed = 0;
+        if (usePity) game.specialWavesMissed = 0;
         const rares = GEMS.filter(g => g.rarity === 'rare');
         return Math.random() < 0.36 ? DAILY_ITEM : rares[Math.floor(Math.random() * rares.length)];
       }
-      game.specialWavesMissed++;
       const commons = GEMS.filter(g => g.rarity === 'common');
       return commons[Math.floor(Math.random() * commons.length)];
     }
 
     function spawnGem(opts = {}) {
       const pr = player.r;
-      // Pick size band so there are ALWAYS appetizing edible gems AND tempting bigger prisms to grow into!
       let r = opts.r;
       if (!r) {
         const roll = Math.random();
-        const easyBias = game.adaptiveEase * 0.18;
-        if (roll < 0.56 + easyBias) {
-          // Small & juicy immediately edible
-          r = Math.max(10, pr * (0.34 + Math.random() * 0.42));
-        } else if (roll < 0.80 + easyBias * 0.5) {
-          // Medium edible right at threshold (feels super rewarding to swallow!)
-          r = Math.max(14, pr * (0.72 + Math.random() * 0.21));
+        const easyBias = game.adaptiveEase * 0.16;
+        if (roll < 0.54 + easyBias) {
+          r = Math.max(10, pr * (0.34 + Math.random() * 0.4));
+        } else if (roll < 0.78 + easyBias * 0.5) {
+          r = Math.max(14, pr * (0.72 + Math.random() * 0.2));
         } else {
-          // Bigger obsidian prism to dodge now & reverse-hunt once you grow!
-          r = Math.min(CONFIG.MAX_PLAYER_R * 0.92, pr * (1.14 + Math.random() * 0.65));
+          r = Math.min(CONFIG.MAX_PLAYER_R * 0.92, pr * (1.16 + Math.random() * 0.62));
         }
       }
+
+      // Always keep replenishment spawns strictly outside the player's suction ring so standing still never auto-farms!
+      const safeMinDist = opts.near
+        ? (pr + r + 58)
+        : Math.max(pr * 2.4 + r + 70, (vw * 0.42) / Math.max(0.55, camera.zoom));
 
       let x = opts.x;
       let y = opts.y;
       if (x === undefined || y === undefined) {
-        // Spawn around the visible arena neighborhood so action stays dense and exciting!
-        const spread = Math.max(260, (vw / Math.max(0.55, camera.zoom)) * 1.15);
-        for (let tries = 0; tries < 10; tries++) {
+        const spread = Math.max(320, (vw / Math.max(0.55, camera.zoom)) * 1.25);
+        for (let tries = 0; tries < 14; tries++) {
           const ang = Math.random() * Math.PI * 2;
-          const dist = (opts.near ? (pr + r + 52 + Math.random() * 140) : (pr + r + 75 + Math.random() * spread));
-          const cx = Math.max(r + 36, Math.min(CONFIG.WORLD_W - r - 36, player.x + Math.cos(ang) * dist));
-          const cy = Math.max(r + 36, Math.min(CONFIG.WORLD_H - r - 36, player.y + Math.sin(ang) * dist));
-          if (Math.hypot(cx - player.x, cy - player.y) > pr + r + 32) {
-            x = cx; y = cy; break;
+          const dist = opts.near ? (safeMinDist + Math.random() * 115) : (safeMinDist + Math.random() * spread);
+          const cx = Math.max(r + 38, Math.min(CONFIG.WORLD_W - r - 38, player.x + Math.cos(ang) * dist));
+          const cy = Math.max(r + 38, Math.min(CONFIG.WORLD_H - r - 38, player.y + Math.sin(ang) * dist));
+          if (Math.hypot(cx - player.x, cy - player.y) < safeMinDist * 0.92) continue;
+          let overlaps = false;
+          for (let j = 0; j < gems.length; j++) {
+            if (Math.hypot(cx - gems[j].x, cy - gems[j].y) < r + gems[j].r + 14) {
+              overlaps = true; break;
+            }
           }
+          if (!overlaps) { x = cx; y = cy; break; }
         }
         if (x === undefined) {
-          x = 80 + Math.random() * (CONFIG.WORLD_W - 160);
-          y = 80 + Math.random() * (CONFIG.WORLD_H - 160);
+          const ang = Math.random() * Math.PI * 2;
+          x = Math.max(r + 38, Math.min(CONFIG.WORLD_W - r - 38, player.x + Math.cos(ang) * (safeMinDist + 90)));
+          y = Math.max(r + 38, Math.min(CONFIG.WORLD_H - r - 38, player.y + Math.sin(ang) * (safeMinDist + 90)));
         }
       }
 
       const isHazardInitially = r >= pr * 0.96;
-      const mat = opts.mat || rollGemTemplate(opts.forceSpecial || false);
+      const mat = opts.mat || rollGemTemplate(opts.forceSpecial || false, !!opts.usePity);
       const isChain = opts.isChain !== undefined
         ? opts.isChain
-        : (!isHazardInitially && game.chainCooldown <= 0 && game.eatsTotal >= 4 && Math.random() < (CONFIG.CHAIN_PROB * 0.18));
+        : (!isHazardInitially && game.chainCooldown <= 0 && game.eatsTotal >= 4 && Math.random() < (CONFIG.CHAIN_PROB * 0.14));
 
       // Gentle ambient drift (slower if player bumped recently via adaptive ease)
       const driftSpd = (isHazardInitially ? (22 + (game.elapsed > 10 ? 14 : 0)) : 12) * (1 - game.adaptiveEase * 0.45);
@@ -2198,13 +2204,20 @@
         logEvent('fever_enter', { combo: game.combo });
       }
 
-      // Mass & Radius Snowball Growth (diminishing curve so early growth feels explosive and late game stays controllable!)
-      const massGain = (g.r * g.r) * (g.mat.rarity === 'legendary' ? 0.16 : (g.mat.rarity === 'rare' ? 0.13 : 0.10));
+      // Mass & Radius Snowball Growth (calibrated for exhilarating ×2.5 - ×4.5 growth in 30s)
+      const massGain = (g.r * g.r) * (g.mat.rarity === 'legendary' ? 0.12 : (g.mat.rarity === 'rare' ? 0.095 : 0.068));
       const newArea = player.targetR * player.targetR + massGain;
       player.targetR = Math.min(CONFIG.MAX_PLAYER_R, Math.sqrt(newArea));
       player.scaleVel += 2.2;
       const ang = Math.atan2(g.y - player.y, g.x - player.x);
       pulseMercuryRing(ang, 14);
+
+      // Track eat-based pity counter
+      if (g.mat.rarity === 'common') {
+        game.specialWavesMissed++;
+      } else {
+        game.specialWavesMissed = 0;
+      }
 
       if (player.targetR / CONFIG.BASE_PLAYER_R >= 2.8) grantAchievement('giant_x3');
 
@@ -2701,11 +2714,11 @@
         target = game.score < 1200 ? 1200 : (game.score < 3000 ? 3000 : (game.score < 5500 ? 5500 : 9000));
       }
       ghostRuler.classList.add('visible');
-      const surpassed = !isTierFallback && game.score > target;
+      const surpassed = game.score > target;
       ghostRuler.classList.toggle('surpassed', surpassed);
       const pct = Math.min(100, Math.round((game.score / (target * 1.14)) * 100));
       ghostFill.style.height = `${pct}%`;
-      const tag = challengeScore > 0 ? '好友' : (isTierFallback ? '段位' : '纪录');
+      const tag = challengeScore > 0 ? '好友' : (isTierFallback ? (surpassed ? '满段' : '段位') : '纪录');
       ghostMarker.textContent = surpassed
         ? `${tag}+${(game.score - target).toLocaleString()}`
         : `${tag}差${Math.max(1, target - game.score).toLocaleString()}`;
@@ -3060,14 +3073,15 @@
             const dist = Math.hypot(dx, dy);
 
             if (edible) {
-              const pullRange = (player.r + g.r + 36) * suctionBonus;
+              const rimPull = Math.min(54, 24 + player.r * 0.24) * suctionBonus;
+              const pullRange = player.r + g.r + rimPull;
               if (dist < pullRange) {
-                // Smooth liquid-gravity suction spiral toward mercury!
-                const pull = (1 - dist / pullRange) * (360 + player.r * 3.5);
+                // Smooth liquid-gravity suction spiral at rim (never vacuums the whole screen while idle!)
+                const pull = (1 - dist / pullRange) * (310 + player.r * 2.4);
                 g.x += (dx / Math.max(1, dist)) * pull * dt;
                 g.y += (dy / Math.max(1, dist)) * pull * dt;
               }
-              if (dist < player.r + g.r * 0.58) {
+              if (dist < player.r + g.r * 0.52) {
                 g.sucking = true;
                 g.suckT = 0;
               }
@@ -3078,10 +3092,10 @@
         }
       }
 
-      // Keep world lush & populated (especially nearby during final 10s sprint!)
-      const targetCount = game.elapsed >= 20 ? CONFIG.TARGET_GEM_COUNT + 14 : CONFIG.TARGET_GEM_COUNT;
+      // Keep world populated cleanly outside suction range (apply pity when spawning replenishment gems!)
+      const targetCount = game.elapsed >= 20 ? CONFIG.TARGET_GEM_COUNT + 8 : CONFIG.TARGET_GEM_COUNT;
       while (gems.length < targetCount) {
-        spawnGem({ near: game.elapsed >= 20 && Math.random() < 0.45 });
+        spawnGem({ usePity: true });
       }
 
       // Particles, shockwaves, floating texts, bokeh
